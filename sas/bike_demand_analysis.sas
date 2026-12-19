@@ -1,0 +1,52 @@
+/* Bike demand analysis (SAS OnDemand) */
+FILENAME REFFILE '/home/u64132824/project.csv';
+PROC IMPORT DATAFILE=REFFILE
+DBMS=CSV
+OUT=WORK.IMPORT;
+GETNAMES=YES;
+RUN;
+PROC PRINT DATA=WORK.IMPORT(obs=150);
+RUN;
+PROC MEANS DATA=WORK.IMPORT N MEAN MEDIAN MIN MAX STD;
+VAR x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 y;
+RUN;
+PROC UNIVARIATE DATA=WORK.IMPORT plots;
+VAR x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 y;
+HISTOGRAM / NORMAL;
+RUN;
+/* Two-tailed Test for x3 being equal 70 */
+PROC TTEST DATA=WORK.IMPORT H0=60;
+VAR x2;
+RUN;
+/* Right-tailed Test for x4 being less than 7445 */
+PROC TTEST DATA=WORK.IMPORT H0=7449 SIDES=L;
+VAR x4;
+RUN;
+/* Left-tailed Test for x15 being larger than 50 */
+PROC TTEST DATA=WORK.IMPORT H0=75 SIDES=U;
+VAR x15;
+run;
+PROC
+REG
+DATA=WORK.I
+MPORT;
+MODEL y = x9 x10 x11 x12 x13 x14 x15;
+RUN;
+PROC REG DATA=WORK.IMPORT;
+MODEL y = x9 x10 x11 x12 x13 x14 x15/ cli clm;
+RUN;
+PROC REG DATA=WORK.IMPORT;
+MODEL y = x9 x10 x11 x12 x13 x14 x15/ vif r;
+RUN;
+PROC REG DATA=WORK.IMPORT;
+MODEL y = x9 x10 x11 x12 x13 x14 x15 / selection=stepwise slentry=0.25 slstay=0.15;
+RUN;
+PROC REG DATA=WORK.IMPORT;
+MODEL y = x9 x10 x11 x12 x13 x14 x15 / SELECTION=BACKWARD slstay=0.15;
+RUN;
+PROC REG DATA=WORK.IMPORT;
+MODEL y = x9 x10 x11 x12 x13 x14 x15 / selection = adjrsq Best = 13 CP RMSE;
+RUN;
+PROC REG DATA=WORK.IMPORT;
+MODEL y = x9 x10 x11 x12 x13 x14 x15/ selection = rsquare Best = 2 adjrsq CP RMSE; RUN;
+y
